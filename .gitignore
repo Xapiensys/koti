@@ -1,0 +1,13 @@
+node_modules/
+dist/
+desktop/node_modules/
+desktop/dist/
+desktop/web/
+desktop/icon.png
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/app/koti-release.jks
+android/out/
+.DS_Store

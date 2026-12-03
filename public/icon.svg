@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0d17" />
+      <stop offset="55%" stop-color="#111322" />
+      <stop offset="100%" stop-color="#17102c" />
+    </linearGradient>
+    <radialGradient id="cyanGlow" cx="25%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="violetGlow" cx="82%" cy="84%" r="60%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="kStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#73f7ff" />
+      <stop offset="48%" stop-color="#00f0ff" />
+      <stop offset="100%" stop-color="#a78bfa" />
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#25d366" />
+      <stop offset="100%" stop-color="#00f0ff" />
+    </linearGradient>
+    <filter id="neon" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Squircle Container -->
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#bgGrad)" />
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#cyanGlow)" />
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#violetGlow)" />
+  <rect x="14" y="14" width="484" height="484" rx="110" fill="none" stroke="#00f0ff" stroke-opacity="0.28" stroke-width="4" />
+
+  <!-- Subtle Document Frame Fold in Background -->
+  <path
+    d="M132 96 H328 L388 156 V404 A24 24 0 0 1 364 428 H132 A24 24 0 0 1 108 404 V120 A24 24 0 0 1 132 96 Z"
+    fill="#ffffff"
+    fill-opacity="0.03"
+    stroke="#ffffff"
+    stroke-opacity="0.1"
+    stroke-width="3"
+  />
+  <path d="M328 96 V142 A14 14 0 0 0 342 156 H388" fill="none" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="3" />
+
+  <!-- Geometric Crystal "K" + Lightning Quote Slash -->
+  <g filter="url(#neon)">
+    <!-- Vertical Pillar of K -->
+    <rect x="152" y="142" width="42" height="228" rx="21" fill="url(#kStroke)" />
+    <!-- Upper Arm of K (Speed Slash) -->
+    <path
+      d="M214 252 L322 146 A21 21 0 0 1 352 176 L254 272 Z"
+      fill="url(#kStroke)"
+    />
+    <!-- Lower Arm of K -->
+    <path
+      d="M236 246 L356 338 A21 21 0 0 1 328 370 L206 274 Z"
+      fill="url(#boltGrad)"
+    />
+  </g>
+
+  <!-- Emerald Check / Speed Spark Dot -->
+  <circle cx="372" cy="146" r="16" fill="#25d366" />
+  <circle cx="372" cy="146" r="26" fill="none" stroke="#25d366" stroke-opacity="0.35" stroke-width="3" />
+</svg>

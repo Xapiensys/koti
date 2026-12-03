@@ -1,0 +1,37 @@
+{
+  "name": "koti-desktop",
+  "productName": "Koti",
+  "version": "1.0.0",
+  "description": "Koti por Xapiensys — Cotizador profesional en 30 segundos",
+  "main": "main.cjs",
+  "author": "Xapiensys <xapiensys@gmail.com>",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.xapiensys.koti",
+    "productName": "Koti",
+    "files": [
+      "main.cjs",
+      "web/**/*"
+    ],
+    "win": {
+      "icon": "icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Koti-PC.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.1.2",
+    "electron-builder": "^26.0.12"
+  }
+}

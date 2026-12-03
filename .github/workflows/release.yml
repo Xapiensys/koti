@@ -1,0 +1,164 @@
+name: Build & Publish Koti (Web PWA + Windows .exe + Android .apk)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build-web:
+    name: Compilar Web PWA + GitHub Pages
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pkg.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Leer versión
+        id: pkg
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Generar latest.json actualizado
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pkg = require("./package.json");
+            const feed = {
+              version: pkg.version,
+              buildId: `${pkg.version}-${new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 12)}`,
+              notes: "Actualización oficial de Koti por Xapiensys.",
+              publishedAt: new Date().toISOString()
+            };
+            fs.writeFileSync("dist/latest.json", JSON.stringify(feed, null, 2));
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: koti-web-dist
+          path: dist/
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+  deploy-pages:
+    name: Publicar Web en GitHub Pages
+    needs: build-web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+  build-windows:
+    name: Compilar Windows Portable (.exe)
+    needs: build-web
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: koti-web-dist
+          path: desktop/web
+      - name: Preparar icono y compilar Koti-PC.exe
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          Copy-Item "web/icon-512.png" "icon.png" -Force
+          npm install
+          npx electron-builder --win portable
+          Copy-Item "dist/Koti-PC.exe" "dist/Koti-PC-${{ needs.build-web.outputs.version }}.exe" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: koti-windows-exe
+          path: |
+            desktop/dist/Koti-PC.exe
+            desktop/dist/Koti-PC-*.exe
+
+  build-android:
+    name: Compilar Android (.apk)
+    needs: build-web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - uses: actions/download-artifact@v4
+        with:
+          name: koti-web-dist
+          path: android/app/src/main/assets/www
+      - name: Preparar iconos, firma y compilar APK
+        working-directory: android
+        run: |
+          mkdir -p app/src/main/res/mipmap-xxhdpi
+          cp app/src/main/assets/www/icon-192.png app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          keytool -genkeypair -v \
+            -keystore app/koti-release.jks \
+            -alias koti \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass xapiensys2026 -keypass xapiensys2026 \
+            -dname "CN=Koti, OU=Products, O=Xapiensys, L=Lima, S=Lima, C=PE"
+          gradle assembleRelease --no-daemon
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/Koti.apk
+          cp app/build/outputs/apk/release/app-release.apk "out/Koti-${{ needs.build-web.outputs.version }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: koti-android-apk
+          path: |
+            android/out/Koti.apk
+            android/out/Koti-*.apk
+
+  publish-release:
+    name: Publicar GitHub Release Oficial
+    needs: [build-web, build-windows, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: koti-web-dist
+          path: release-web
+      - uses: actions/download-artifact@v4
+        with:
+          name: koti-windows-exe
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: koti-android-apk
+          path: release-assets
+      - run: cp release-web/latest.json release-assets/latest.json
+      - name: Publicar Release v${{ needs.build-web.outputs.version }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.build-web.outputs.version }}
+          name: Koti v${{ needs.build-web.outputs.version }} — Cotizador en 30s (Xapiensys)
+          body: |
+            ## ⚡ Koti v${{ needs.build-web.outputs.version }} — Cotiza en 30 segundos
+            Producto oficial del panel de **Xapiensys.com/productos**.
+            - **Windows 10/11 (`.exe` portable):** `Koti-PC.exe`
+            - **Android 7+ (`.apk` instalable):** `Koti.apk`
+            - **Web / iPhone / Mac (PWA):** https://xapiensys.github.io/koti/
+          files: release-assets/*
+          make_latest: true
