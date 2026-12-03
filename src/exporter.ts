@@ -385,7 +385,7 @@ export async function renderDocumentToCanvas(
   if (doc.projectTitle.trim()) {
     ctx.fillStyle = pal.muted;
     ctx.font = '500 21px Inter, system-ui, sans-serif';
-    ctx.fillText(` Referencia: ${doc.projectTitle.trim().slice(0, 58)}`, leftX + 24, curY + 98);
+    ctx.fillText(`Referencia: ${doc.projectTitle.trim().slice(0, 58)}`, leftX + 26, curY + 98);
   }
 
   // Validez o estado Pagado a la derecha del bloque cliente

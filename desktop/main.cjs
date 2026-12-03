@@ -3,7 +3,7 @@ const path = require('node:path');
 const https = require('node:https');
 
 const CURRENT_VERSION = app.getVersion();
-const VERSION_FEED = 'https://xapiensys.github.io/koti/latest.json';
+const VERSION_FEED = 'https://xapiensys.com/koti/latest.json';
 const LATEST_EXE_URL = 'https://github.com/Xapiensys/koti/releases/latest/download/Koti-PC.exe';
 
 function checkUpdatesInBackground(win) {

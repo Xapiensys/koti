@@ -12,7 +12,9 @@ import android.util.Base64;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -23,9 +25,12 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
-    private static final String LIVE_URL = "https://xapiensys.github.io/koti/";
+    private static final String LIVE_URL = "https://xapiensys.com/koti/index.html";
     private static final String LOCAL_FALLBACK = "file:///android_asset/www/index.html";
+    private static final int FILE_CHOOSER_REQ = 1001;
+
     private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,11 +62,18 @@ public class MainActivity extends Activity {
                 Uri uri = req.getUrl();
                 String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
                 String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
+                String path = uri.getPath() != null ? uri.getPath() : "";
+
                 if ("whatsapp".equals(scheme) || host.contains("wa.me") || host.contains("whatsapp.com")) {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     return true;
                 }
-                if (("http".equals(scheme) || "https".equals(scheme)) && !host.contains("xapiensys.github.io")) {
+
+                boolean isInternalKoti =
+                        (("xapiensys.com".equals(host) || "www.xapiensys.com".equals(host)) && path.startsWith("/koti"))
+                        || host.contains("xapiensys.github.io");
+
+                if (("http".equals(scheme) || "https".equals(scheme)) && !isInternalKoti) {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     return true;
                 }
@@ -69,6 +81,17 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request != null && request.isForMainFrame()) {
+                    Uri u = request.getUrl();
+                    if (u != null && "https".equalsIgnoreCase(u.getScheme())) {
+                        view.loadUrl(LOCAL_FALLBACK);
+                    }
+                }
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
             public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
                 if (failingUrl != null && failingUrl.startsWith("https://")) {
                     view.loadUrl(LOCAL_FALLBACK);
@@ -81,9 +104,42 @@ public class MainActivity extends Activity {
             public void onPermissionRequest(final PermissionRequest request) {
                 request.grant(request.getResources());
             }
+
+            @Override
+            public boolean onShowFileChooser(
+                    WebView webView,
+                    ValueCallback<Uri[]> filePathCallback,
+                    FileChooserParams fileChooserParams
+            ) {
+                if (MainActivity.this.filePathCallback != null) {
+                    MainActivity.this.filePathCallback.onReceiveValue(null);
+                }
+                MainActivity.this.filePathCallback = filePathCallback;
+                try {
+                    Intent intent = fileChooserParams.createIntent();
+                    startActivityForResult(intent, FILE_CHOOSER_REQ);
+                    return true;
+                } catch (Exception e) {
+                    MainActivity.this.filePathCallback = null;
+                    return false;
+                }
+            }
         });
 
         webView.loadUrl(isOnline() ? LIVE_URL : LOCAL_FALLBACK);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQ) {
+            if (filePathCallback != null) {
+                Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private boolean isOnline() {

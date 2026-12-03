@@ -1,6 +1,5 @@
-const CACHE_NAME = 'koti-xapiensys-v1.0.0';
+const CACHE_NAME = 'koti-xapiensys-v1.0.1';
 const CORE_ASSETS = [
-  './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',

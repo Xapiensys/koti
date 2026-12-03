@@ -48,6 +48,7 @@ jobs:
       - uses: actions/configure-pages@v5
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
         with:
           path: dist/
 
@@ -55,6 +56,7 @@ jobs:
     name: Publicar Web en GitHub Pages
     needs: build-web
     runs-on: ubuntu-latest
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -159,6 +161,6 @@ jobs:
             Producto oficial del panel de **Xapiensys.com/productos**.
             - **Windows 10/11 (`.exe` portable):** `Koti-PC.exe`
             - **Android 7+ (`.apk` instalable):** `Koti.apk`
-            - **Web / iPhone / Mac (PWA):** https://xapiensys.github.io/koti/
+            - **Web / iPhone / Mac (PWA):** https://xapiensys.com/koti/index.html
           files: release-assets/*
           make_latest: true

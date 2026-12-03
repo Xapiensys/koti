@@ -2,7 +2,7 @@
   "name": "Koti — Cotizador en 30s",
   "short_name": "Koti",
   "description": "Cotizaciones y notas de atención profesionales en 30 segundos, tan fácil como enviar un WhatsApp.",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

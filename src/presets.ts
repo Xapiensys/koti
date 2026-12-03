@@ -88,7 +88,7 @@ export const RUBROS: RubroConfig[] = [
       { id: 'el-3', label: 'Instalación de luminaria LED / dicroico', price: 35 },
       { id: 'el-4', label: 'Detección y reparación de fuga de agua', price: 110 },
       { id: 'el-5', label: 'Instalación de terma eléctrica / gas', price: 150 },
-      { id: 'el-6', label: ' Cambio de grifería / accesorios baño', price: 75 },
+      { id: 'el-6', label: 'Cambio de grifería / accesorios baño', price: 75 },
     ],
   },
   {
@@ -99,7 +99,7 @@ export const RUBROS: RubroConfig[] = [
     defaultWarranty: '1 año de garantía estructural en acabados',
     examplePrompt: 'Ing. Roberto: 12 muros drywall m2 a 85, 25 pintura látex m2 a 18, traslado materiales 90',
     items: [
-      { id: 'co-1', label: ' tabique Drywall estándar (por m²)', price: 85 },
+      { id: 'co-1', label: 'Tabique Drywall estándar (por m²)', price: 85 },
       { id: 'co-2', label: 'Pintura látex 2 manos + empastado (m²)', price: 22 },
       { id: 'co-3', label: 'Enchape porcelanato / cerámico (m²)', price: 48 },
       { id: 'co-4', label: 'Cielo raso en baldosas acústicas (m²)', price: 75 },
