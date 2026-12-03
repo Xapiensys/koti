@@ -103,7 +103,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
@@ -114,8 +113,12 @@ jobs:
       - name: Preparar iconos, firma y compilar APK
         working-directory: android
         run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          fi
           mkdir -p app/src/main/res/mipmap-xxhdpi
           cp app/src/main/assets/www/icon-192.png app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          rm -f app/koti-release.jks
           keytool -genkeypair -v \
             -keystore app/koti-release.jks \
             -alias koti \
@@ -150,7 +153,10 @@ jobs:
         with:
           name: koti-android-apk
           path: release-assets
-      - run: cp release-web/latest.json release-assets/latest.json
+      - run: |
+          mkdir -p release-assets
+          find release-assets -mindepth 2 -type f -exec mv -f {} release-assets/ \;
+          cp release-web/latest.json release-assets/latest.json
       - name: Publicar Release v${{ needs.build-web.outputs.version }}
         uses: softprops/action-gh-release@v2
         with:
